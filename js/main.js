@@ -52,6 +52,7 @@ function buildCards() {
     const card = document.createElement('div');
     card.className = 'card' + (fx.enabled ? ' on' : '');
     card.dataset.id = fx.id;
+    card.title = fx.name + ' — ' + fx.desc;
     card.innerHTML = `
       <div class="thumb">
         <canvas width="208" height="130"></canvas>
