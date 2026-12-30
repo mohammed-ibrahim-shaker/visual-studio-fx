@@ -28,6 +28,8 @@ export class Engine {
 
     this.raw = { face: [], hands: [], pose: [] };
     this.forceSeg = false;
+    this.needsGesture = false;
+    this.raw.gestures = [];
 
     this.frame = {
       w: 0, h: 0, t: 0, dt: 16,
@@ -93,6 +95,8 @@ export class Engine {
     this.effects = list;
     this.needsPose = list.some(f => f.needs.includes('pose'));
     this.needsSeg = this.forceSeg || list.some(f => f.needs.includes('segment'));
+    this.needsGesture = list.some(f => f.needs.includes('gesture'));
+    if (this.needsGesture) this.tracker.ensureGesture().catch(() => {});
     if (this.needsPose) this.tracker.ensurePose().catch(() => {});
     if (this.needsSeg) this.tracker.ensureSegmenter().catch(() => {});
   }
@@ -119,6 +123,10 @@ export class Engine {
         this.raw.pose = r.pose;
       } catch (e) { /* a dropped frame must not kill the loop */ }
 
+      if (this.needsGesture) {
+        try { this.raw.gestures = this.tracker.recognizeGesture(this.proc, now); } catch (e) { this.raw.gestures = []; }
+      }
+
       if (this.needsSeg && this.frameCount % (this.perf ? 4 : 2) === 0) {
         try { this.frame.seg = this.tracker.segment(this.proc, now); } catch (e) { this.frame.seg = null; }
       }
@@ -139,6 +147,7 @@ export class Engine {
     f.hands = this.raw.hands.map(map);
     f.pose = this.raw.pose.map(map);
     f.handedness = this.raw.handedness;
+    f.gestures = this.raw.gestures;
     f.seg = this.frame.seg;
     f.mirror = m;
 
@@ -163,7 +172,7 @@ export class Engine {
     return {
       w, h, t: t || performance.now(), dt: 16,
       face: this.frame.face, hands: this.frame.hands,
-      handedness: this.frame.handedness, pose: this.frame.pose,
+      handedness: this.frame.handedness, pose: this.frame.pose, gestures: this.frame.gestures,
       seg: this.frame.seg, mirror: this.mirror, video: this.video,
       drawVideo: (g, alpha) => this.drawVideo(g, alpha, w, h)
     };

@@ -3,7 +3,7 @@
  * Real landmark output only - nothing here invents points.
  */
 import {
-  FilesetResolver, FaceLandmarker, HandLandmarker, PoseLandmarker, ImageSegmenter
+  FilesetResolver, FaceLandmarker, HandLandmarker, PoseLandmarker, ImageSegmenter, GestureRecognizer
 } from 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.5.0/vision_bundle.mjs';
 
 const CDN = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.5.0/wasm';
@@ -11,7 +11,8 @@ const MODELS = {
   face: 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task',
   hand: 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task',
   pose: 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task',
-  seg:  'https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite'
+  seg:  'https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite',
+  gesture: 'https://storage.googleapis.com/mediapipe-models/gesture_recognizer/gesture_recognizer/float16/1/gesture_recognizer.task'
 };
 
 export class Tracker {
@@ -21,6 +22,7 @@ export class Tracker {
     this.hand = null;
     this.pose = null;
     this.seg = null;
+    this.gesture = null;
     this.ready = false;
   }
 
@@ -67,6 +69,24 @@ export class Tracker {
         runningMode: 'VIDEO', outputCategoryMask: false, outputConfidenceMasks: true
       });
     }
+  }
+
+  async ensureGesture() {
+    await this.init();
+    if (!this.gesture) {
+      this.gesture = await GestureRecognizer.createFromOptions(this.fileset, {
+        baseOptions: { modelAssetPath: MODELS.gesture, delegate: 'CPU' },
+        runningMode: 'VIDEO', numHands: 2
+      });
+    }
+  }
+
+  recognizeGesture(source, ts) {
+    if (!this.gesture) return [];
+    try {
+      const r = this.gesture.recognizeForVideo(source, ts);
+      return (r.gestures || []).map(g => (g && g[0]) ? { name: g[0].categoryName, score: g[0].score } : null).filter(Boolean);
+    } catch (e) { return []; }
   }
 
   detect(source, ts, { pose = false } = {}) {

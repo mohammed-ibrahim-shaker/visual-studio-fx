@@ -23,6 +23,7 @@ import './moon.js';
 import './lilies.js';
 import './petals.js';
 import './harp.js';
+import './asl.js';
 import './armflap.js';
 import './cloak.js';
 import './neongrid.js';
