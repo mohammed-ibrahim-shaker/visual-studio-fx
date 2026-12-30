@@ -9,6 +9,20 @@ Real-time camera effects studio that runs entirely in the browser.
 - Capture: PNG snapshot and WebM recording (MediaRecorder) with optional microphone audio and three quality levels.
 - No backend, no keys, no accounts. Camera frames never leave the device.
 
+## Effects (27)
+
+Camera: Frame · Boxes
+Tracking: X-Ray
+Face: Face Mesh · Face Outline · Eye Tracking · Neon Eyes
+Hands: Finger Skeleton · Hand Glow · Harp
+Motion: Hand Trails · Motion Trails · Arm Flap
+Particles: Smoke · Fire · Particles
+Space: Stars · Moon
+Nature: Lilies · Petals
+Background: Background Removal · Green Screen · Cloak
+Digital: Neon Grid · Matrix
+Stylize: Sketch · VHS Glitch
+
 ## Run locally
 ```
 python3 -m http.server 8080

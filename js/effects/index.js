@@ -14,3 +14,18 @@ import './handtrails.js';
 import './motiontrails.js';
 import './bgremoval.js';
 import './greenscreen.js';
+// batch 2
+import './smoke.js';
+import './fire.js';
+import './particles.js';
+import './stars.js';
+import './moon.js';
+import './lilies.js';
+import './petals.js';
+import './harp.js';
+import './armflap.js';
+import './cloak.js';
+import './neongrid.js';
+import './matrix.js';
+import './sketch.js';
+import './vhs.js';
