@@ -256,3 +256,13 @@ input[type=color]::-webkit-color-swatch{border:none;border-radius:5px}
   .tool{padding:9px 11px}
   #stage{max-height:100%;width:100%;object-fit:contain}
 }
+
+/* ---------- RTL ---------- */
+html[dir="rtl"] .side{border-right:none;border-left:1px solid var(--line)}
+html[dir="rtl"] .panel{border-left:none;border-right:1px solid var(--line)}
+html[dir="rtl"] .search svg{left:auto;right:11px}
+html[dir="rtl"] .search input{padding:9px 33px 9px 34px}
+html[dir="rtl"] .search kbd{right:auto;left:9px}
+html[dir="rtl"] .card .on-dot{right:auto;left:7px}
+html[dir="rtl"] .side-foot, html[dir="rtl"] .meta b{text-align:right}
+html[dir="rtl"] .row{grid-template-columns:58px 1fr 40px}

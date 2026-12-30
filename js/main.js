@@ -1,6 +1,7 @@
 import './effects/index.js';
 import { allEffects, categories } from './registry.js';
 import { Engine } from './engine.js';
+import { t, applyLang, getLang } from './i18n.js';
 
 /* ---------------- dom ---------------- */
 const $ = s => document.querySelector(s);
@@ -59,7 +60,7 @@ function buildCards() {
         <div class="ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">${ICONS[fx.cat] || ICONS.Tracking}</svg></div>
         <div class="on-dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5"><path d="m5 13 4 4L19 7"/></svg></div>
       </div>
-      <div class="meta"><b>${fx.name}</b><span>${fx.cat}</span></div>`;
+      <div class="meta"><b>${fx.name}</b><span>${t(fx.cat)}</span></div>`;
     card.addEventListener('click', () => { toggle(fx.id); if (window.innerWidth <= 980) side.classList.remove('open'); });
     grid.appendChild(card);
     cards.push({ fx, el: card, canvas: card.querySelector('canvas'), ph: card.querySelector('.ph') });
@@ -71,7 +72,7 @@ function buildCats() {
   for (const c of categories()) {
     const b = document.createElement('button');
     b.className = 'cat' + (c === filterCat ? ' on' : '');
-    b.textContent = c;
+    b.textContent = t(c);
     b.addEventListener('click', () => { filterCat = c; buildCats(); buildCards(); });
     catsEl.appendChild(b);
   }
@@ -95,22 +96,22 @@ function toggle(id) {
   engine.setActive(effects.filter(f => f.enabled));
   if (fx.enabled && fx.needs.includes('segment')) engine.tracker.ensureSegmenter().catch(() => toast('Segmenter failed to load'));
 
-  activeCount.textContent = active.size + ' active';
+  activeCount.textContent = active.size + ' ' + t('active');
   renderPanel();
 }
 
 const CTRLS = {
-  intensity: { label: 'Intensity', min: 0, max: 2, step: .01 },
-  speed:     { label: 'Speed',     min: .1, max: 3, step: .01 },
-  size:      { label: 'Size',      min: .2, max: 2.5, step: .01 },
-  density:   { label: 'Density',   min: .1, max: 1, step: .01 },
-  opacity:   { label: 'Opacity',   min: .05, max: 1, step: .01 }
+  intensity: { min: 0, max: 2, step: .01 },
+  speed:     { min: .1, max: 3, step: .01 },
+  size:      { min: .2, max: 2.5, step: .01 },
+  density:   { min: .1, max: 1, step: .01 },
+  opacity:   { min: .05, max: 1, step: .01 }
 };
 
 function renderPanel() {
   const list = effects.filter(f => f.enabled);
   if (!list.length) {
-    panelBody.innerHTML = '<div class="empty">No effects active.<br><span>Pick one from the list.</span></div>';
+    panelBody.innerHTML = `<div class="empty">${t('noEffects')}<br><span>${t('pick')}</span></div>`;
     return;
   }
   panelBody.innerHTML = '';
@@ -120,7 +121,7 @@ function renderPanel() {
     const head = document.createElement('header');
     head.innerHTML = `<b>${fx.name}</b>`;
     const rm = document.createElement('button');
-    rm.textContent = 'remove';
+    rm.textContent = t('remove');
     rm.addEventListener('click', () => toggle(fx.id));
     head.appendChild(rm);
     block.appendChild(head);
@@ -132,11 +133,11 @@ function renderPanel() {
       const row = document.createElement('div');
       row.className = 'row';
       if (key === 'color') {
-        row.innerHTML = `<label>Colour</label><input type="color" value="${fx.params.color}"><output></output>`;
+        row.innerHTML = `<label>${t('colour')}</label><input type="color" value="${fx.params.color}"><output></output>`;
         const inp = row.querySelector('input');
         inp.addEventListener('input', () => { fx.params.color = inp.value; });
       } else {
-        row.innerHTML = `<label>${meta.label}</label>
+        row.innerHTML = `<label>${t(key)}</label>
           <input type="range" min="${meta.min}" max="${meta.max}" step="${meta.step}" value="${fx.params[key]}">
           <output>${(+fx.params[key]).toFixed(2)}</output>`;
         const inp = row.querySelector('input'), out = row.querySelector('output');
@@ -192,10 +193,10 @@ async function startCamera() {
   errBox.textContent = '';
   startBtn.disabled = true;
   statusEl.className = 'status loading';
-  statusText.textContent = 'Loading models…';
+  statusText.textContent = t('loading');
   try {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      throw new Error('This browser has no camera API. Use Chrome, Edge or Safari.');
+      throw new Error(t('noApi'));
     }
     const { width, height } = parseRes();
     await engine.start({ deviceId: camSelect.value || '', width, height });
@@ -205,20 +206,20 @@ async function startCamera() {
     engine.onFps = v => { fpsEl.textContent = Math.round(v) + ' FPS'; };
     gate.classList.add('hidden');
     statusEl.className = 'status on';
-    statusText.textContent = 'Camera live';
+    statusText.textContent = t('cameraLive');
     startBtn.disabled = false;
-    toast('Camera live — pick an effect');
+    toast(t('cameraLive'));
   } catch (e) {
     startBtn.disabled = false;
     statusEl.className = 'status';
-    statusText.textContent = 'Camera off';
+    statusText.textContent = t('cameraOff');
     const n = e && e.name || '';
     let msg = (e && e.message) || 'Camera error';
-    if (n === 'NotAllowedError') msg = 'Camera permission was denied. Allow camera access for this site, then press Start camera again.';
-    else if (n === 'NotFoundError' || n === 'OverconstrainedError') msg = 'No camera matches this resolution. Pick a different one in the Resolution menu.';
-    else if (n === 'NotReadableError') msg = 'The camera is busy in another app. Close it and try again.';
+    if (n === 'NotAllowedError') msg = t('denied');
+    else if (n === 'NotFoundError' || n === 'OverconstrainedError') msg = t('noCam');
+    else if (n === 'NotReadableError') msg = t('cameraBusy');
     else if (location.protocol !== 'https:' && !['localhost', '127.0.0.1'].includes(location.hostname))
-      msg = 'Browsers only allow the camera on HTTPS. Open this page over https://.';
+      msg = t('https');
     errBox.textContent = msg;
   }
 }
@@ -231,18 +232,18 @@ resSelect.addEventListener('change', () => { if (engine.running) startCamera(); 
 $('#mirrorBtn').addEventListener('click', e => {
   engine.mirror = !engine.mirror;
   e.currentTarget.classList.toggle('on', engine.mirror);
-  toast('Mirror ' + (engine.mirror ? 'on' : 'off'));
+  toast(t(engine.mirror ? 'mirrorOn' : 'mirrorOff'));
 });
 
 $('#perfBtn').addEventListener('click', e => {
   engine.perf = !engine.perf;
   e.currentTarget.classList.toggle('on', engine.perf);
-  toast('Performance mode ' + (engine.perf ? 'on — lighter tracking' : 'off'));
+  toast(t(engine.perf ? 'perfOn' : 'perfOff'));
 });
 
 $('#fsBtn').addEventListener('click', () => {
   const vp = $('#viewport');
-  if (!document.fullscreenElement) vp.requestFullscreen().catch(() => toast('Fullscreen blocked'));
+  if (!document.fullscreenElement) vp.requestFullscreen().catch(() => toast(t('fsBlocked')));
   else document.exitFullscreen();
 });
 
@@ -257,14 +258,14 @@ function stamp() {
 }
 
 $('#shotBtn').addEventListener('click', () => {
-  if (!engine.running) return toast('Start the camera first');
+  if (!engine.running) return toast(t('startFirst'));
   stage.toBlob(blob => {
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
     a.download = `vsfx-${stamp()}.png`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-    toast('Photo saved (PNG)');
+    toast(t('photoSaved'));
   }, 'image/png');
 });
 
@@ -272,30 +273,30 @@ $('#shotBtn').addEventListener('click', () => {
 const micBtn = document.createElement('button');
 micBtn.className = 'tool';
 micBtn.title = 'Record microphone audio';
-micBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg><i>Mic</i>';
+micBtn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg><i>${t('mic')}</i>`;
 micBtn.addEventListener('click', () => {
   micOn = !micOn;
   micBtn.classList.toggle('on', micOn);
-  toast('Microphone ' + (micOn ? 'will be recorded' : 'off'));
+  toast(t(micOn ? 'micOn' : 'micOff'));
 });
 $('#recBtn').parentElement.insertBefore(micBtn, $('#recBtn'));
 
 $('#recBtn').addEventListener('click', async () => {
   if (recorder && recorder.state === 'recording') { recorder.stop(); return; }
-  if (!engine.running) return toast('Start the camera first');
+  if (!engine.running) return toast(t('startFirst'));
 
   const stream = engine.captureStream(30);
   if (micOn) {
     try {
       micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
       micStream.getAudioTracks().forEach(t => stream.addTrack(t));
-    } catch (e) { toast('Mic blocked — recording video only'); }
+    } catch (e) { toast(t('micBlocked')); }
   }
   const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9'
              : MediaRecorder.isTypeSupported('video/webm;codecs=vp8') ? 'video/webm;codecs=vp8' : 'video/webm';
   try {
     recorder = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: +qSelect.value });
-  } catch (e) { return toast('Recording is not supported in this browser'); }
+  } catch (e) { return toast(t('recUnsupported')); }
 
   chunks = [];
   recorder.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
@@ -309,12 +310,12 @@ $('#recBtn').addEventListener('click', async () => {
     recDot.classList.remove('on');
     $('#recBtn').classList.remove('on');
     if (micStream) { micStream.getTracks().forEach(t => t.stop()); micStream = null; }
-    toast('Recording saved (WebM)');
+    toast(t('recSaved'));
   };
   recorder.start(250);
   recDot.classList.add('on');
   $('#recBtn').classList.add('on');
-  toast('Recording…');
+  toast(t('recording'));
 });
 
 /* ---------------- keyboard ---------------- */
@@ -340,9 +341,29 @@ window.addEventListener('keydown', e => {
   else if (k === 'escape') { panel.classList.remove('open'); side.classList.remove('open'); }
 });
 
+/* ---------------- language ---------------- */
+const langBtn = document.createElement('button');
+langBtn.className = 'ghost lang';
+langBtn.style.width = 'auto';
+langBtn.style.padding = '0 10px';
+langBtn.style.fontSize = '11.5px';
+langBtn.style.fontWeight = '600';
+langBtn.title = 'Language / اللغة';
+langBtn.textContent = getLang() === 'ar' ? 'EN' : 'ع';
+langBtn.addEventListener('click', () => {
+  const next = getLang() === 'ar' ? 'en' : 'ar';
+  applyLang(next);
+  langBtn.textContent = next === 'ar' ? 'EN' : 'ع';
+  buildCats(); buildCards(); renderPanel();
+  activeCount.textContent = active.size + ' ' + t('active');
+  statusText.textContent = engine.running ? t('cameraLive') : t('cameraOff');
+});
+document.querySelector('.topbar').insertBefore(langBtn, $('#panelBtn'));
+
 /* ---------------- boot ---------------- */
+applyLang();
 buildCats();
 buildCards();
 renderPanel();
 $('#mirrorBtn').classList.toggle('on', engine.mirror);
-activeCount.textContent = '0 active';
+activeCount.textContent = '0 ' + t('active');

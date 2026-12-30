@@ -29,7 +29,7 @@
 
     <div class="search">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-      <input id="search" type="search" placeholder="Search effects…" autocomplete="off" spellcheck="false" />
+      <input id="search" type="search" data-i18n-ph="search" placeholder="Search effects…" autocomplete="off" spellcheck="false" />
       <kbd>/</kbd>
     </div>
 
@@ -38,7 +38,7 @@
     <div class="grid" id="grid"></div>
 
     <div class="side-foot">
-      <div class="hintline"><span class="k">1</span>–<span class="k">9</span> toggle · <span class="k">S</span> shot · <span class="k">R</span> rec</div>
+      <div class="hintline" data-i18n="hints">toggle · shot · rec</div>
     </div>
   </aside>
 
@@ -48,7 +48,7 @@
       <button class="ghost only-mobile" id="menuBtn" aria-label="Effects">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
       </button>
-      <div class="status" id="status"><span class="dot"></span><span id="statusText">Camera off</span></div>
+      <div class="status" id="status"><span class="dot"></span><span id="statusText" data-i18n="cameraOff">Camera off</span></div>
       <div class="spacer"></div>
       <div class="fps" id="fps">— FPS</div>
       <div class="badge" id="activeCount">0 active</div>
@@ -67,8 +67,8 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3Z"/><circle cx="12" cy="13" r="3.6"/></svg>
           </div>
           <h1>Visual Studio FX</h1>
-          <p>Real-time face, hand and pose tracking with stackable effects. Everything runs in your browser — no uploads, no account.</p>
-          <button class="primary" id="startBtn">Start camera</button>
+          <p data-i18n="intro">Real-time face, hand and pose tracking with stackable effects. Everything runs in your browser — no uploads, no account.</p>
+          <button class="primary" id="startBtn" data-i18n="start">Start camera</button>
           <div class="err" id="err"></div>
         </div>
       </div>
@@ -79,11 +79,11 @@
     <footer class="dock">
       <div class="dock-group">
         <label class="field">
-          <span>Camera</span>
+          <span data-i18n="camera">Camera</span>
           <select id="camSelect"></select>
         </label>
         <label class="field">
-          <span>Resolution</span>
+          <span data-i18n="resolution">Resolution</span>
           <select id="resSelect">
             <option value="640x480">640 × 480</option>
             <option value="1280x720" selected>1280 × 720</option>
@@ -91,7 +91,7 @@
           </select>
         </label>
         <label class="field">
-          <span>Quality</span>
+          <span data-i18n="quality">Quality</span>
           <select id="qSelect">
             <option value="2500000">Standard</option>
             <option value="5000000" selected>High</option>
@@ -103,23 +103,23 @@
       <div class="dock-group right">
         <button class="tool" id="mirrorBtn" title="Mirror (M)">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v18"/><path d="M8 7 4 12l4 5"/><path d="M16 7l4 5-4 5"/></svg>
-          <i>Mirror</i>
+          <i data-i18n="mirror">Mirror</i>
         </button>
         <button class="tool" id="perfBtn" title="Performance mode (P)">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M13 2 4.5 13.5H11l-1 8.5 8.5-11.5H12l1-8.5Z"/></svg>
-          <i>Performance</i>
+          <i data-i18n="performance">Performance</i>
         </button>
         <button class="tool" id="fsBtn" title="Fullscreen (F)">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 9V4h5"/><path d="M20 9V4h-5"/><path d="M4 15v5h5"/><path d="M20 15v5h-5"/></svg>
-          <i>Full</i>
+          <i data-i18n="full">Full</i>
         </button>
         <button class="tool" id="shotBtn" title="Snapshot PNG (S)">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3Z"/><circle cx="12" cy="13" r="3.6"/></svg>
-          <i>Photo</i>
+          <i data-i18n="photo">Photo</i>
         </button>
         <button class="tool rec" id="recBtn" title="Record WebM (R)">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.4" fill="currentColor"/></svg>
-          <i>Record</i>
+          <i data-i18n="record">Record</i>
         </button>
       </div>
     </footer>
@@ -128,7 +128,7 @@
   <!-- ============ settings panel ============ -->
   <aside class="panel" id="panel">
     <div class="panel-head">
-      <h2>Effect settings</h2>
+      <h2 data-i18n="settings">Effect settings</h2>
       <button class="ghost" id="panelClose" aria-label="Close">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m6 6 12 12M18 6 6 18"/></svg>
       </button>
