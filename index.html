@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#07080b" />
+<meta name="robots" content="noindex, nofollow" />
+<title>Visual Studio FX — real-time camera effects</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css" />
+</head>
+<body>
+
+<div class="app" id="app">
+
+  <!-- ============ sidebar ============ -->
+  <aside class="side" id="side">
+    <div class="side-head">
+      <div class="logo">
+        <span class="mark"></span>
+        <div>
+          <b>VISUAL STUDIO FX</b>
+          <i>real-time camera effects</i>
+        </div>
+      </div>
+    </div>
+
+    <div class="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="search" type="search" placeholder="Search effects…" autocomplete="off" spellcheck="false" />
+      <kbd>/</kbd>
+    </div>
+
+    <div class="cats" id="cats"></div>
+
+    <div class="grid" id="grid"></div>
+
+    <div class="side-foot">
+      <div class="hintline"><span class="k">1</span>–<span class="k">9</span> toggle · <span class="k">S</span> shot · <span class="k">R</span> rec</div>
+    </div>
+  </aside>
+
+  <!-- ============ stage ============ -->
+  <main class="main">
+    <header class="topbar">
+      <button class="ghost only-mobile" id="menuBtn" aria-label="Effects">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <div class="status" id="status"><span class="dot"></span><span id="statusText">Camera off</span></div>
+      <div class="spacer"></div>
+      <div class="fps" id="fps">— FPS</div>
+      <div class="badge" id="activeCount">0 active</div>
+      <button class="ghost" id="panelBtn" title="Effect settings (G)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-2.7 1.1V21a2 2 0 1 1-4 0v-.1A1.6 1.6 0 0 0 7.5 19a1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0-1.1-2.7H1.6a2 2 0 1 1 0-4h.1A1.6 1.6 0 0 0 3 7.5a1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H8a1.6 1.6 0 0 0 1-1.5V1.6a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 2.7 1.1 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V8a1.6 1.6 0 0 0 1.5 1H22a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1Z"/></svg>
+      </button>
+    </header>
+
+    <div class="viewport" id="viewport">
+      <canvas id="stage"></canvas>
+      <video id="cam" playsinline autoplay muted></video>
+
+      <div class="gate" id="gate">
+        <div class="gate-card">
+          <div class="ring">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3Z"/><circle cx="12" cy="13" r="3.6"/></svg>
+          </div>
+          <h1>Visual Studio FX</h1>
+          <p>Real-time face, hand and pose tracking with stackable effects. Everything runs in your browser — no uploads, no account.</p>
+          <button class="primary" id="startBtn">Start camera</button>
+          <div class="err" id="err"></div>
+        </div>
+      </div>
+
+      <div class="rec-dot" id="recDot"><span></span>REC</div>
+    </div>
+
+    <footer class="dock">
+      <div class="dock-group">
+        <label class="field">
+          <span>Camera</span>
+          <select id="camSelect"></select>
+        </label>
+        <label class="field">
+          <span>Resolution</span>
+          <select id="resSelect">
+            <option value="640x480">640 × 480</option>
+            <option value="1280x720" selected>1280 × 720</option>
+            <option value="1920x1080">1920 × 1080</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Quality</span>
+          <select id="qSelect">
+            <option value="2500000">Standard</option>
+            <option value="5000000" selected>High</option>
+            <option value="9000000">Ultra</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="dock-group right">
+        <button class="tool" id="mirrorBtn" title="Mirror (M)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v18"/><path d="M8 7 4 12l4 5"/><path d="M16 7l4 5-4 5"/></svg>
+          <i>Mirror</i>
+        </button>
+        <button class="tool" id="perfBtn" title="Performance mode (P)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M13 2 4.5 13.5H11l-1 8.5 8.5-11.5H12l1-8.5Z"/></svg>
+          <i>Performance</i>
+        </button>
+        <button class="tool" id="fsBtn" title="Fullscreen (F)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 9V4h5"/><path d="M20 9V4h-5"/><path d="M4 15v5h5"/><path d="M20 15v5h-5"/></svg>
+          <i>Full</i>
+        </button>
+        <button class="tool" id="shotBtn" title="Snapshot PNG (S)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3Z"/><circle cx="12" cy="13" r="3.6"/></svg>
+          <i>Photo</i>
+        </button>
+        <button class="tool rec" id="recBtn" title="Record WebM (R)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.4" fill="currentColor"/></svg>
+          <i>Record</i>
+        </button>
+      </div>
+    </footer>
+  </main>
+
+  <!-- ============ settings panel ============ -->
+  <aside class="panel" id="panel">
+    <div class="panel-head">
+      <h2>Effect settings</h2>
+      <button class="ghost" id="panelClose" aria-label="Close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m6 6 12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <div class="panel-body" id="panelBody">
+      <div class="empty">No effects active.<br><span>Pick one from the list.</span></div>
+    </div>
+  </aside>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
