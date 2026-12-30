@@ -154,19 +154,31 @@ function renderPanel() {
 }
 
 /* ---------------- thumbnails ---------------- */
+let thumbCursor = 0;
+function paintThumb(c) {
+  const g = c.canvas.getContext('2d');
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.clearRect(0, 0, c.canvas.width, c.canvas.height);
+  g.drawImage(stage, 0, 0, c.canvas.width, c.canvas.height);
+  const f = engine.frameFor(c.canvas.width, c.canvas.height);
+  g.save();
+  try { c.fx.draw(g, f, c.fx.params); } catch (e) {}
+  g.restore();
+}
+
 setInterval(() => {
   if (!engine.running) return;
-  for (const c of cards) {
-    if (!c.canvas.offsetParent) continue;
-    const g = c.canvas.getContext('2d');
-    g.setTransform(1, 0, 0, 1, 0, 0);
-    g.clearRect(0, 0, c.canvas.width, c.canvas.height);
-    g.drawImage(stage, 0, 0, c.canvas.width, c.canvas.height);
-    const f = engine.frameFor(c.canvas.width, c.canvas.height);
-    g.save();
-    try { c.fx.draw(g, f, c.fx.params); } catch (e) {}
-    g.restore();
-  }
+  const narrow = window.innerWidth <= 980;
+  const visible = cards.filter(c => {
+    if (!c.canvas.offsetParent) return false;
+    const r = c.el.getBoundingClientRect();
+    return r.bottom > 0 && r.top < window.innerHeight;
+  });
+  if (!visible.length) return;
+  // phones repaint 8 at a time, rotating so nothing stays blank
+  const budget = Math.min(narrow ? 8 : visible.length, visible.length);
+  for (let k = 0; k < budget; k++) paintThumb(visible[(thumbCursor + k) % visible.length]);
+  thumbCursor = (thumbCursor + budget) % visible.length;
 }, 280);
 
 /* ---------------- camera ---------------- */
